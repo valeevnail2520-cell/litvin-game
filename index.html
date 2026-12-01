@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Литвин Комбат">
+<title>Литвин Комбат</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#0b0e1a;color:#fff;font-family:-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;touch-action:manipulation}
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(circle at 50% 30%,var(--bg1,#2b1b5e),#0b0e1a 70%)}
+.top{display:flex;gap:8px;padding:10px 12px}
+.card{background:rgba(255,255,255,.08);border-radius:14px;padding:8px 10px;flex:1;text-align:center;font-size:12px}
+.card b{display:block;font-size:15px;color:#ffd54a}
+.main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:0}
+.balance{font-size:40px;font-weight:800;margin:4px 0}
+.league{font-size:13px;opacity:.85;margin-bottom:6px}
+.lvlbar{width:80%;height:8px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.lvlbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd54a,#ff7043);width:0}
+#hero{width:min(62vw,38vh);height:min(62vw,38vh);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe082,#ff8f00 70%);display:flex;align-items:center;justify-content:center;font-size:min(30vw,18vh);box-shadow:0 0 40px rgba(255,160,0,.5),inset 0 -10px 25px rgba(0,0,0,.3);transition:transform .06s;overflow:hidden;border:4px solid #fff3;position:relative}
+#hero img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+#hero.hit{transform:scale(.93)}
+.energy{width:86%;margin-top:14px;font-size:13px;display:flex;align-items:center;gap:8px}
+.energy .bar{flex:1;height:12px;background:rgba(255,255,255,.12);border-radius:10px;overflow:hidden}
+.energy .bar i{display:block;height:100%;background:linear-gradient(90deg,#29b6f6,#7c4dff);width:100%}
+.float{position:fixed;pointer-events:none;font-weight:800;font-size:26px;color:#fff;text-shadow:0 2px 6px #000;animation:fl .9s ease-out forwards;z-index:50}
+@keyframes fl{to{transform:translateY(-110px);opacity:0}}
+.nav{display:flex;background:#121730;border-top:1px solid #fff2}
+.nav button{flex:1;padding:10px 0;background:none;border:0;color:#9aa3c7;font-size:11px}
+.nav button span{display:block;font-size:20px}
+.nav button.on{color:#ffd54a}
+.panel{position:fixed;inset:0;background:#0b0e1a;z-index:20;display:none;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+.panel.show{display:flex}
+.panel h2{margin:14px 0 8px;font-size:20px}
+.scroll{flex:1;overflow-y:auto;padding-bottom:70px;-webkit-overflow-scrolling:touch}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:8px;border-radius:10px;border:0;background:#1b2144;color:#fff;font-size:13px}
+.tabs button.on{background:#ffb300;color:#000;font-weight:700}
+.up{display:flex;align-items:center;gap:10px;background:#1b2144;border-radius:14px;padding:10px;margin-bottom:8px}
+.up .ic{font-size:30px;width:44px;text-align:center}
+.up .t{flex:1;font-size:13px}
+.up .t b{font-size:14px}
+.up .t div{opacity:.75;font-size:12px;margin-top:2px}
+.up button{background:#ffb300;border:0;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px;min-width:84px}
+.up button:disabled{background:#444;color:#999}
+.up.combo{border:1px solid #ffd54a}
+.close{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px);background:#222a55;border:0;color:#fff;border-radius:50%;width:34px;height:34px;font-size:18px}
+.big{width:100%;padding:12px;border:0;border-radius:12px;background:#ffb300;font-weight:800;font-size:15px;margin:6px 0}
+.big:disabled{background:#444;color:#999}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.day{background:#1b2144;border-radius:10px;padding:8px 2px;text-align:center;font-size:12px}
+.day.done{background:#2e7d32}.day.now{outline:2px solid #ffd54a}
+.toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#ffd54a;color:#000;padding:10px 16px;border-radius:12px;font-weight:700;z-index:99;display:none;max-width:90%;text-align:center}
+</style></head><body>
+<div id="app">
+ <div class="top">
+  <div class="card">За тап<b id="sTap">1</b></div>
+  <div class="card">Прибыль в час<b id="sHour">0</b></div>
+  <div class="card">Уровень<b id="sLvl">1</b></div>
+ </div>
+ <div class="main">
+  <div class="league" id="league"></div>
+  <div class="balance">🪙 <span id="bal">0</span></div>
+  <div class="lvlbar"><i id="lvlFill"></i></div>
+  <div id="hero">🧔</div>
+  <div class="energy">⚡ <div class="bar"><i id="enFill"></i></div> <span id="enTxt"></span></div>
+ </div>
+ <div class="nav">
+  <button class="on" data-p=""><span>👆</span>Играть</button>
+  <button data-p="shop"><span>⛏️</span>Шахта</button>
+  <button data-p="boost"><span>🚀</span>Бусты</button>
+  <button data-p="tasks"><span>📋</span>Задания</button>
+  <button data-p="daily"><span>🎁</span>Бонус</button>
+  <button data-p="set"><span>⚙️</span>Ещё</button>
+ </div>
+</div>
+
+<div class="panel" id="p-shop"><button class="close" data-p="">✕</button><h2>⛏️ Шахта: прибыль в час</h2>
+ <div id="comboInfo" style="font-size:12px;opacity:.85;margin-bottom:8px"></div>
+ <div class="tabs" id="tabs"></div><div class="scroll" id="upList"></div></div>
+
+<div class="panel" id="p-boost"><button class="close" data-p="">✕</button><h2>🚀 Бусты</h2><div class="scroll" id="boostList"></div></div>
+
+<div class="panel" id="p-tasks"><button class="close" data-p="">✕</button><h2>📋 Задания</h2><div class="scroll" id="taskList"></div></div>
+
+<div class="panel" id="p-daily"><button class="close" data-p="">✕</button><h2>🎁 Ежедневная награда</h2>
+ <div class="days" id="days"></div><button class="big" id="claim">Забрать</button>
+ <h2>🔐 Шифр дня</h2><div style="font-size:13px;opacity:.8;margin-bottom:6px">Угадай слово: подсказка в названии игры. Бонус 1 000 000.</div>
+ <input id="cipher" placeholder="Введи слово" style="width:100%;padding:12px;border-radius:10px;border:0;font-size:16px;text-transform:uppercase;-webkit-user-select:text;user-select:text">
+ <button class="big" id="cipherBtn">Проверить</button></div>
+
+<div class="panel" id="p-set"><button class="close" data-p="">✕</button><h2>⚙️ Ещё</h2><div class="scroll">
+ <h3>🎭 Фото Литвина</h3>
+ <div style="font-size:13px;opacity:.8;margin-bottom:6px">Выбери своё фото, оно заменит смайлик.</div>
+ <input type="file" id="photo" accept="image/*" style="font-size:14px">
+ <button class="big" id="photoReset" style="background:#444;color:#fff">Вернуть смайлик</button>
+ <h3>🎨 Скины фона</h3><div id="skins"></div>
+ <h3>👥 Друзья</h3>
+ <button class="big" id="invite">Скопировать приглашение</button>
+ <h3>🔊 Звук и вибрация</h3>
+ <button class="big" id="sndBtn"></button><button class="big" id="vibBtn"></button>
+ <h3>🏆 Достижения</h3><div id="ach"></div>
+ <h3>⚠️ Данные</h3>
+ <button class="big" id="reset" style="background:#c62828;color:#fff">Сбросить прогресс</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const KEY="litvin_combat_v1";
+const LEAGUES=[["🥉 Бронза",0],["🥈 Серебро",5e3],["🥇 Золото",5e4],["💎 Платина",5e5],["💠 Алмаз",5e6],["👑 Легенда",5e7],["🌌 Космос",5e8]];
+const UPS=[
+ {id:"u1",cat:"Колледж",n:"Конспекты",e:"📓",c:100,p:5},
+ {id:"u2",cat:"Колледж",n:"Кофе из автомата",e:"☕",c:300,p:12},
+ {id:"u3",cat:"Колледж",n:"Шпаргалка",e:"📝",c:800,p:30},
+ {id:"u4",cat:"Колледж",n:"Староста группы",e:"🧑‍🏫",c:2000,p:70,req:["u2",2]},
+ {id:"u5",cat:"Колледж",n:"Стипендия",e:"💸",c:6000,p:180,req:["u3",3]},
+ {id:"u6",cat:"IT",n:"Новый ноутбук",e:"💻",c:1500,p:45},
+ {id:"u7",cat:"IT",n:"Wi-Fi в аудитории",e:"📶",c:4000,p:110,req:["u6",2]},
+ {id:"u8",cat:"IT",n:"Свой сервер",e:"🖥️",c:12000,p:320,req:["u7",2]},
+ {id:"u9",cat:"IT",n:"Telegram-бот",e:"🤖",c:30000,p:800,req:["u8",2]},
+ {id:"u10",cat:"IT",n:"ИИ-помощник",e:"🧠",c:90000,p:2200,req:["u9",3]},
+ {id:"u11",cat:"Мемы",n:"Мем про пары",e:"😂",c:2500,p:60},
+ {id:"u12",cat:"Мемы",n:"Стикерпак",e:"🎭",c:9000,p:240,req:["u11",2]},
+ {id:"u13",cat:"Мемы",n:"Канал на 10к",e:"📣",c:40000,p:1000,req:["u12",2]},
+ {id:"u14",cat:"Мемы",n:"Реклама у блогера",e:"🎬",c:150000,p:3800,req:["u13",3]},
+ {id:"u15",cat:"Мемы",n:"Литвин-мерч",e:"👕",c:600000,p:15000,req:["u14",3]}
+];
+const BOOSTS=[
+ {id:"mt",n:"Мультитап",e:"👆",d:"+1 к силе тапа",c:l=>500*Math.pow(2.2,l)},
+ {id:"el",n:"Лимит энергии",e:"🔋",d:"+500 к запасу энергии",c:l=>400*Math.pow(2,l)},
+ {id:"rg",n:"Скорость энергии",e:"⚡",d:"+1 энергии в секунду",c:l=>800*Math.pow(2.4,l)}
+];
+const SKINS=[["Космос","#2b1b5e",0],["Закат","#7a2b1b",20000],["Лес","#12502f",50000],["Океан","#0f3d6e",100000],["Розовый","#7b1f5c",250000]];
+const TASKS=[
+ {id:"t1",n:"Сделать 100 тапов",r:2000,ok:s=>s.taps>=100},
+ {id:"t2",n:"Сделать 1 000 тапов",r:10000,ok:s=>s.taps>=1000},
+ {id:"t3",n:"Сделать 10 000 тапов",r:50000,ok:s=>s.taps>=10000},
+ {id:"t4",n:"Купить 5 улучшений",r:5000,ok:s=>cnt(s)>=5},
+ {id:"t5",n:"Купить 25 улучшений",r:50000,ok:s=>cnt(s)>=25},
+ {id:"t6",n:"Дойти до уровня Серебро",r:5000,ok:s=>s.total>=5e3},
+ {id:"t7",n:"Дойти до уровня Золото",r:30000,ok:s=>s.total>=5e4},
+ {id:"t8",n:"Прибыль 1 000 в час",r:20000,ok:s=>perHour(s)>=1000},
+ {id:"t9",n:"Заходить 3 дня подряд",r:15000,ok:s=>s.streak>=3}
+];
+function cnt(s){return Object.values(s.up).reduce((a,b)=>a+b,0)}
+function perHour(s){return UPS.reduce((a,u)=>a+u.p*(s.up[u.id]||0),0)}
+const today=()=>new Date().toISOString().slice(0,10);
+function def(){return{coins:0,total:0,taps:0,tap:1,maxE:1000,e:1000,rg:1,up:{},bl:{mt:0,el:0,rg:0},full:{d:"",n:0},lastDaily:"",streak:0,lastSeen:Date.now(),photo:"",done:{},skin:0,skins:{0:1},snd:1,vib:1,combo:{d:"",got:[],paid:0},cipher:""}}
+let S=def();
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(def(),r)}catch(e){}
+function save(){S.lastSeen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function fmt(n){n=Math.floor(n);if(n>=1e9)return(n/1e9).toFixed(2)+"B";if(n>=1e6)return(n/1e6).toFixed(2)+"M";if(n>=1e4)return(n/1e3).toFixed(1)+"K";return String(n)}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2200)}
+let ac;function beep(f,d){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="triangle";g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function vib(ms){if(S.vib&&navigator.vibrate)navigator.vibrate(ms)}
+function add(n){S.coins+=n;S.total+=n}
+function lvl(){let i=0;LEAGUES.forEach((l,k)=>{if(S.total>=l[1])i=k});return i}
+
+const offline=Math.min((Date.now()-S.lastSeen)/1000,3*3600);
+if(offline>60&&perHour(S)>0){const g=perHour(S)*offline/3600;add(g);setTimeout(()=>toast("💤 Пока тебя не было: +"+fmt(g)),500)}
+S.e=Math.min(S.maxE,S.e+offline*S.rg);
+
+function render(){
+ $("#bal").textContent=fmt(S.coins);
+ $("#sTap").textContent="+"+S.tap;
+ $("#sHour").textContent=fmt(perHour(S));
+ const i=lvl();$("#sLvl").textContent=i+1;$("#league").textContent=LEAGUES[i][0]+" · уровень "+(i+1)+"/"+LEAGUES.length;
+ const a=LEAGUES[i][1],b=(LEAGUES[i+1]||[0,a*10])[1];
+ $("#lvlFill").style.width=Math.min(100,(S.total-a)/(b-a)*100)+"%";
+ $("#enFill").style.width=(S.e/S.maxE*100)+"%";
+ $("#enTxt").textContent=Math.floor(S.e)+"/"+S.maxE;
+ $("#hero").innerHTML=S.photo?'<img src="'+S.photo+'">':"🧔";
+ document.documentElement.style.setProperty("--bg1",SKINS[S.skin][1]);
+}
+
+const hero=$("#hero");
+function tap(x,y){
+ if(S.e<S.tap){vib(10);return}
+ S.e-=S.tap;add(S.tap);S.taps++;
+ hero.classList.add("hit");setTimeout(()=>hero.classList.remove("hit"),60);
+ const f=document.createElement("div");f.className="float";f.textContent="+"+S.tap;
+ f.style.left=(x-12)+"px";f.style.top=(y-30)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),900);
+ vib(8);beep(300+Math.random()*200,.06);render();
+}
+hero.addEventListener("pointerdown",e=>{e.preventDefault();tap(e.clientX,e.clientY)});
+
+setInterval(()=>{
+ S.e=Math.min(S.maxE,S.e+S.rg/4);
+ const h=perHour(S);if(h>0)add(h/3600/4);
+ render();
+},250);
+setInterval(save,3000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+
+function show(p){document.querySelectorAll(".panel").forEach(x=>x.classList.remove("show"));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+ if(p){$("#p-"+p).classList.add("show");({shop:drawShop,boost:drawBoost,tasks:drawTasks,daily:drawDaily,set:drawSet})[p]()}}
+document.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.p)));
+
+let tab="Колледж";
+function comboToday(){const d=today();if(S.combo.d!==d){let h=0;for(const ch of d)h=(h*31+ch.charCodeAt(0))>>>0;const ids=[];let k=h;while(ids.length<3){k=(k*1103515245+12345)>>>0;const id=UPS[k%UPS.length].id;if(!ids.includes(id))ids.push(id)}S.combo={d,ids,got:[],paid:0}}return S.combo}
+function unlocked(u){return !u.req||(S.up[u.req[0]]||0)>=u.req[1]}
+function drawShop(){
+ const cats=[...new Set(UPS.map(u=>u.cat))];
+ $("#tabs").innerHTML=cats.map(c=>'<button class="'+(c===tab?"on":"")+'" data-c="'+c+'">'+c+"</button>").join("");
+ $("#tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.c;drawShop()});
+ const cb=comboToday();
+ $("#comboInfo").textContent="🎯 Комбо дня: купи 3 секретные карточки сегодня и получи +"+fmt(500000)+(cb.paid?" (уже получено)":" · найдено "+cb.got.length+"/3");
+ $("#upList").innerHTML=UPS.filter(u=>u.cat===tab).map(u=>{
+  const l=S.up[u.id]||0,cost=Math.round(u.c*Math.pow(1.55,l)),ok=unlocked(u);
+  const need=ok?"":"Нужно: "+UPS.find(x=>x.id===u.req[0]).n+" ур. "+u.req[1];
+  return '<div class="up'+(cb.ids.includes(u.id)&&!cb.paid?" combo":"")+'"><div class="ic">'+u.e+'</div><div class="t"><b>'+u.n+' · ур. '+l+'</b><div>'+(need||"+"+fmt(u.p)+" в час")+'</div></div><button data-u="'+u.id+'" '+((!ok||S.coins<cost)?"disabled":"")+'>🪙 '+fmt(cost)+'</button></div>'}).join("");
+ $("#upList").querySelectorAll("button[data-u]").forEach(b=>b.onclick=()=>buy(b.dataset.u));
+}
+function buy(id){const u=UPS.find(x=>x.id===id),l=S.up[id]||0,cost=Math.round(u.c*Math.pow(1.55,l));
+ if(S.coins<cost||!unlocked(u))return;S.coins-=cost;S.up[id]=l+1;beep(600,.15);vib(30);
+ const cb=comboToday();if(cb.ids.includes(id)&&!cb.got.includes(id)&&!cb.paid){cb.got.push(id);if(cb.got.length===3){cb.paid=1;add(500000);toast("🎯 Комбо дня собрано! +500K")}}
+ drawShop();render();save()}
+
+function drawBoost(){
+ const t=today();if(S.full.d!==t)S.full={d:t,n:0};
+ let h='<div class="up"><div class="ic">🔥</div><div class="t"><b>Полная энергия</b><div>Осталось сегодня: '+(3-S.full.n)+'/3</div></div><button id="bFull" '+(S.full.n>=3?"disabled":"")+'>Бесплатно</button></div>';
+ h+=BOOSTS.map(b=>{const l=S.bl[b.id],c=Math.round(b.c(l));return '<div class="up"><div class="ic">'+b.e+'</div><div class="t"><b>'+b.n+' · ур. '+l+'</b><div>'+b.d+'</div></div><button data-b="'+b.id+'" '+(S.coins<c?"disabled":"")+'>🪙 '+fmt(c)+'</button></div>'}).join("");
+ $("#boostList").innerHTML=h;
+ const f=$("#bFull");if(f)f.onclick=()=>{S.e=S.maxE;S.full.n++;toast("🔥 Энергия полная!");beep(800,.2);drawBoost();render();save()};
+ $("#boostList").querySelectorAll("button[data-b]").forEach(btn=>btn.onclick=()=>{
+  const b=BOOSTS.find(x=>x.id===btn.dataset.b),l=S.bl[b.id],c=Math.round(b.c(l));if(S.coins<c)return;
+  S.coins-=c;S.bl[b.id]++;if(b.id==="mt")S.tap++;if(b.id==="el")S.maxE+=500;if(b.id==="rg")S.rg++;
+  beep(700,.2);drawBoost();render();save()});
+}
+
+function drawTasks(){
+ $("#taskList").innerHTML=TASKS.map(t=>{const done=S.done[t.id],ok=t.ok(S);
+  return '<div class="up"><div class="ic">'+(done?"✅":"📌")+'</div><div class="t"><b>'+t.n+'</b><div>Награда: 🪙 '+fmt(t.r)+'</div></div><button data-t="'+t.id+'" '+((done||!ok)?"disabled":"")+'>'+(done?"Готово":"Забрать")+'</button></div>'}).join("");
+ $("#taskList").querySelectorAll("button[data-t]").forEach(b=>b.onclick=()=>{const t=TASKS.find(x=>x.id===b.dataset.t);if(S.done[t.id]||!t.ok(S))return;S.done[t.id]=1;add(t.r);toast("+"+fmt(t.r));beep(900,.2);drawTasks();render();save()});
+}
+
+const DAILY=[500,1000,2500,5000,15000,25000,100000,250000,500000,1000000];
+function drawDaily(){
+ $("#days").innerHTML=DAILY.map((r,i)=>'<div class="day'+(i<S.streak%10?" done":"")+(i===S.streak%10?" now":"")+'">День '+(i+1)+'<br><b>'+fmt(r)+'</b></div>').join("");
+ $("#claim").disabled=S.lastDaily===today();$("#claim").textContent=S.lastDaily===today()?"Приходи завтра":"Забрать награду";
+}
+$("#claim").onclick=()=>{const t=today();if(S.lastDaily===t)return;
+ const y=new Date(Date.now()-864e5).toISOString().slice(0,10);if(S.lastDaily!==y)S.streak=0;
+ const r=DAILY[S.streak%10];add(r);S.streak++;S.lastDaily=t;toast("🎁 +"+fmt(r));beep(900,.3);drawDaily();render();save()};
+$("#cipherBtn").onclick=()=>{const t=today();if(S.cipher===t)return toast("Сегодня уже угадано");
+ const v=$("#cipher").value.trim().toUpperCase();
+ if(v==="ЛИТВИН"||v==="ТАПАЛ"){S.cipher=t;add(1e6);toast("🔓 Верно! +1M");render();save()}else toast("❌ Не угадал")};
+
+function drawSet(){
+ $("#skins").innerHTML=SKINS.map((s,i)=>'<button class="big" data-s="'+i+'" style="background:'+s[1]+';color:#fff;border:1px solid #fff4">'+s[0]+(S.skins[i]?(S.skin===i?" ✔":""):" · 🪙 "+fmt(s[2]))+'</button>').join("");
+ $("#skins").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.s;if(!S.skins[i]){if(S.coins<SKINS[i][2])return toast("Не хватает монет");S.coins-=SKINS[i][2];S.skins[i]=1}S.skin=i;drawSet();render();save()});
+ $("#sndBtn").textContent="🔊 Звук: "+(S.snd?"вкл":"выкл");$("#vibBtn").textContent="📳 Вибрация: "+(S.vib?"вкл":"выкл");
+ const A=[["Первый тап",S.taps>=1],["1 000 тапов",S.taps>=1000],["Миллионер",S.total>=1e6],["10 улучшений",cnt(S)>=10],["Лига Золото",S.total>=5e4],["Серия 5 дней",S.streak>=5]];
+ $("#ach").innerHTML=A.map(a=>'<div class="up"><div class="ic">'+(a[1]?"🏆":"🔒")+'</div><div class="t"><b>'+a[0]+'</b></div></div>').join("");
+}
+$("#sndBtn").onclick=()=>{S.snd=S.snd?0:1;drawSet();save()};
+$("#vibBtn").onclick=()=>{S.vib=S.vib?0:1;drawSet();save()};
+$("#invite").onclick=()=>{const t="Залетай в Литвин Комбат! "+location.href;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Скопировано")).catch(()=>prompt("Скопируй:",t))};
+$("#photoReset").onclick=()=>{S.photo="";render();save()};
+$("#photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=300;const x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,300,300);S.photo=c.toDataURL("image/jpeg",.8);render();save();toast("Фото установлено")};im.src=r.result};r.readAsDataURL(f)};
+$("#reset").onclick=()=>{if(confirm("Точно сбросить весь прогресс?")){localStorage.removeItem(KEY);S=def();render();show("")}};
+render();
+</script></body></html>
